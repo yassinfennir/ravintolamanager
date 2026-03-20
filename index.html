@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RavintolaManager — Ravintolan hallintajärjestelmä</title>
+<meta name="description" content="Ravintoloille suunniteltu pöytävaraus, tilausjärjestelmä ja asiakashallinta. Kokeile ilmaiseksi.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a0a;color:#e0e0e0;line-height:1.6}
+a{color:#ff6b35;text-decoration:none}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:15px 40px;border-bottom:1px solid #222;position:sticky;top:0;background:rgba(10,10,10,0.95);backdrop-filter:blur(10px);z-index:100}
+.nav .logo{font-size:1.3em;font-weight:700;color:#fff}
+.nav .logo span{color:#ff6b35}
+.btn{display:inline-block;padding:10px 24px;border-radius:8px;font-weight:600;transition:all 0.3s;font-size:0.95em}
+.btn-primary{background:#ff6b35;color:#fff}
+.btn-primary:hover{background:#e55a2b;text-decoration:none}
+.btn-outline{border:1px solid #333;color:#fff;background:transparent}
+
+.hero{padding:80px 40px;text-align:center;background:linear-gradient(180deg,#0a0a0a 0%,#1a0d05 100%)}
+.hero .badge{display:inline-block;padding:6px 16px;border-radius:20px;border:1px solid #333;color:#ff6b35;font-size:0.85em;margin-bottom:20px}
+.hero h1{font-size:3em;color:#fff;margin-bottom:15px;max-width:800px;margin:0 auto 15px;line-height:1.2}
+.hero h1 span{color:#ff6b35}
+.hero p{color:#888;font-size:1.2em;max-width:600px;margin:0 auto 30px}
+.hero-cta{display:flex;gap:15px;justify-content:center;flex-wrap:wrap}
+
+.features{padding:80px 40px;max-width:1100px;margin:0 auto}
+.features h2{text-align:center;font-size:2em;color:#fff;margin-bottom:50px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
+.feature-card{background:#111;border:1px solid #222;border-radius:16px;padding:30px;transition:all 0.3s}
+.feature-card:hover{border-color:#ff6b35;transform:translateY(-5px)}
+.feature-card .icon{font-size:2em;margin-bottom:15px}
+.feature-card h3{color:#fff;font-size:1.1em;margin-bottom:8px}
+.feature-card p{color:#888;font-size:0.9em}
+
+.demo{padding:80px 40px;background:#0d0805}
+.demo h2{text-align:center;font-size:2em;color:#fff;margin-bottom:40px}
+.demo-container{max-width:1000px;margin:0 auto;background:#111;border:1px solid #222;border-radius:16px;overflow:hidden}
+.demo-header{display:flex;align-items:center;gap:8px;padding:15px 20px;border-bottom:1px solid #222;background:#0a0a0a}
+.demo-dot{width:12px;height:12px;border-radius:50%}
+.demo-dot.r{background:#ff5f57}.demo-dot.y{background:#febc2e}.demo-dot.g{background:#28c840}
+.demo-body{padding:30px}
+.dash-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:25px}
+.dash-stat{background:#0a0a0a;border:1px solid #222;border-radius:12px;padding:20px;text-align:center}
+.dash-stat .num{font-size:1.8em;font-weight:700;color:#ff6b35}
+.dash-stat .label{color:#888;font-size:0.8em;margin-top:4px}
+.res-table{width:100%;border-collapse:collapse}
+.res-table th{text-align:left;padding:10px 15px;border-bottom:1px solid #222;color:#888;font-size:0.8em;text-transform:uppercase}
+.res-table td{padding:12px 15px;border-bottom:1px solid #1a1a1a;font-size:0.9em}
+.status{padding:3px 10px;border-radius:12px;font-size:0.8em;font-weight:600}
+.status.confirmed{background:rgba(255,107,53,0.15);color:#ff6b35}
+.status.seated{background:rgba(0,255,136,0.15);color:#00ff88}
+.status.waiting{background:rgba(255,187,0,0.15);color:#ffbb00}
+
+.pricing{padding:80px 40px;max-width:1100px;margin:0 auto}
+.pricing h2{text-align:center;font-size:2em;color:#fff;margin-bottom:50px}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
+.price-card{background:#111;border:1px solid #222;border-radius:16px;padding:35px;text-align:center;transition:all 0.3s}
+.price-card:hover{transform:translateY(-5px)}
+.price-card.popular{border-color:#ff6b35;position:relative}
+.price-card.popular::before{content:'SUOSITUIN';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#ff6b35;color:#fff;padding:4px 16px;border-radius:12px;font-size:0.75em;font-weight:700}
+.price-card h3{color:#fff;font-size:1.2em;margin-bottom:5px}
+.price-card .price{font-size:2.5em;font-weight:700;color:#fff;margin:15px 0 5px}
+.price-card .price span{font-size:0.4em;color:#888}
+.price-card .period{color:#888;font-size:0.85em;margin-bottom:20px}
+.price-card ul{list-style:none;text-align:left;margin-bottom:25px}
+.price-card li{padding:6px 0;color:#888;font-size:0.9em}
+.price-card li::before{content:'✓ ';color:#ff6b35}
+
+.final-cta{padding:80px 40px;text-align:center}
+.final-cta h2{font-size:2.2em;color:#fff;margin-bottom:15px}
+.final-cta p{color:#888;font-size:1.1em;margin-bottom:30px;max-width:600px;margin-left:auto;margin-right:auto}
+footer{text-align:center;padding:40px;border-top:1px solid #222;color:#555;font-size:0.85em}
+footer a{color:#ff6b35}
+.wa-float{position:fixed;bottom:25px;right:25px;width:60px;height:60px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(37,211,102,0.4);z-index:9999;animation:pulse 2s infinite}
+.wa-float svg{width:32px;height:32px;fill:#fff}
+@keyframes pulse{0%,100%{box-shadow:0 4px 20px rgba(37,211,102,0.4)}50%{box-shadow:0 4px 30px rgba(37,211,102,0.7)}}
+@media(max-width:768px){.hero h1{font-size:2em}.feature-grid,.price-grid{grid-template-columns:1fr}.dash-stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="logo">Ravintola<span>Manager</span></div>
+  <a href="https://wa.me/358466109064?text=Hei! Haluaisin RavintolaManager-demon ravintolalleni." class="btn btn-primary">Kokeile ilmaiseksi</a>
+</nav>
+
+<section class="hero">
+  <div class="badge">🍽️ Ravintoloille suunniteltu</div>
+  <h1>Täytä pöydät ja <span>kasvata myyntiä</span> automaattisesti</h1>
+  <p>Pöytävaraukset, tilaukset, asiakashallinta ja markkinointi — kaikki yhdessä järjestelmässä.</p>
+  <div class="hero-cta">
+    <a href="https://wa.me/358466109064?text=Hei! Haluaisin RavintolaManager-demon." class="btn btn-primary">Kokeile ilmaiseksi →</a>
+    <a href="#demo" class="btn btn-outline">Katso demo ↓</a>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <h2>Kaikki mitä ravintolasi tarvitsee</h2>
+  <div class="feature-grid">
+    <div class="feature-card"><div class="icon">📅</div><h3>Online-pöytävaraukset</h3><p>Asiakkaat varaavat pöydän 24/7 suoraan netistä tai Google Mapsista. Automaattiset vahvistukset.</p></div>
+    <div class="feature-card"><div class="icon">📱</div><h3>QR-tilausjärjestelmä</h3><p>Asiakkaat tilaavat puhelimella skannaamalla QR-koodin. Ei enää odottelua — tilaukset suoraan keittiöön.</p></div>
+    <div class="feature-card"><div class="icon">🤖</div><h3>AI-chatbot 24/7</h3><p>Tekoäly vastaa asiakkaiden kysymyksiin, ottaa varauksia ja kertoo menusta — myös yöllä.</p></div>
+    <div class="feature-card"><div class="icon">👥</div><h3>Asiakashallinta</h3><p>Tunne asiakkaasi: syntymäpäivät, allergia-tiedot, suosikkiruoat. Personoitu palvelu.</p></div>
+    <div class="feature-card"><div class="icon">📊</div><h3>Myyntiraportit</h3><p>Näe päivän myynti, suosituimmat annokset ja ruuhka-ajat reaaliajassa.</p></div>
+    <div class="feature-card"><div class="icon">📣</div><h3>Markkinointiautomaatio</h3><p>Lähetä tarjoukset ja kutsut WhatsAppilla tai sähköpostilla automaattisesti.</p></div>
+  </div>
+</section>
+
+<section class="demo" id="demo">
+  <h2>Hallintapaneeli reaaliajassa</h2>
+  <div class="demo-container">
+    <div class="demo-header"><div class="demo-dot r"></div><div class="demo-dot y"></div><div class="demo-dot g"></div></div>
+    <div class="demo-body">
+      <div class="dash-stats">
+        <div class="dash-stat"><div class="num">32</div><div class="label">Varaukset tänään</div></div>
+        <div class="dash-stat"><div class="num">€3,840</div><div class="label">Myynti tänään</div></div>
+        <div class="dash-stat"><div class="num">89%</div><div class="label">Täyttöaste</div></div>
+        <div class="dash-stat"><div class="num">4.7⭐</div><div class="label">Google-arvosana</div></div>
+      </div>
+      <table class="res-table">
+        <thead><tr><th>Aika</th><th>Nimi</th><th>Hlö</th><th>Pöytä</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>18:00</td><td>Virtanen</td><td>4</td><td>#7</td><td><span class="status seated">Paikalla</span></td></tr>
+          <tr><td>18:30</td><td>Korhonen</td><td>2</td><td>#3</td><td><span class="status confirmed">Vahvistettu</span></td></tr>
+          <tr><td>19:00</td><td>Mäkelä (syntymäpäivä)</td><td>8</td><td>#12-13</td><td><span class="status confirmed">Vahvistettu</span></td></tr>
+          <tr><td>19:30</td><td>Nieminen</td><td>3</td><td>#5</td><td><span class="status waiting">Odottaa</span></td></tr>
+          <tr><td>20:00</td><td>Laine</td><td>2</td><td>#1</td><td><span class="status waiting">Odottaa</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <h2>Hinnat</h2>
+  <div class="price-grid">
+    <div class="price-card">
+      <h3>Starter</h3>
+      <div class="price">€299<span>/kk</span></div>
+      <div class="period">tai €2,499 kertamaksu + €99/kk</div>
+      <ul><li>Online-pöytävaraukset</li><li>Asiakashallinta</li><li>Perusraportit</li><li>Sähköpostituki</li></ul>
+      <a href="https://wa.me/358466109064?text=Haluaisin RavintolaManager Starter -paketin." class="btn btn-outline" style="width:100%;text-align:center">Aloita</a>
+    </div>
+    <div class="price-card popular">
+      <h3>Professional</h3>
+      <div class="price">€599<span>/kk</span></div>
+      <div class="period">tai €4,999 kertamaksu + €149/kk</div>
+      <ul><li>Kaikki Starter-ominaisuudet</li><li>QR-tilausjärjestelmä</li><li>AI-chatbot 24/7</li><li>WhatsApp-markkinointi</li><li>Edistyneet raportit</li></ul>
+      <a href="https://wa.me/358466109064?text=Haluaisin RavintolaManager Professional -paketin." class="btn btn-primary" style="width:100%;text-align:center">Suosituin →</a>
+    </div>
+    <div class="price-card">
+      <h3>Enterprise</h3>
+      <div class="price">€999<span>/kk</span></div>
+      <div class="period">tai €9,999 kertamaksu + €199/kk</div>
+      <ul><li>Kaikki Professional-ominaisuudet</li><li>Useita toimipisteitä</li><li>Räätälöidyt integraatiot</li><li>24/7 tuki</li><li>Oma kehittäjä</li></ul>
+      <a href="https://wa.me/358466109064?text=Haluaisin RavintolaManager Enterprise -paketin." class="btn btn-outline" style="width:100%;text-align:center">Ota yhteyttä</a>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta">
+  <h2>Kasvata ravintolasi myyntiä jo tänään</h2>
+  <p>Rakennan sinulle räätälöidyn demon 48 tunnissa — ilmaiseksi. Maksat vain jos olet tyytyväinen.</p>
+  <a href="https://wa.me/358466109064?text=Hei! Haluaisin ilmaisen RavintolaManager-demon." class="btn btn-primary" style="font-size:1.1em;padding:14px 35px">Pyydä ilmainen demo →</a>
+</section>
+
+<footer><p>RavintolaManager — <a href="https://elfennir.com">El Fennir Agency</a> | <a href="mailto:yassinfennir@gmail.com">yassinfennir@gmail.com</a> | +358 46 6109064</p></footer>
+<a href="https://wa.me/358466109064?text=Hei! Kiinnostaa RavintolaManager." class="wa-float" target="_blank"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.625.846 5.059 2.284 7.034L.789 23.492a.5.5 0 00.611.611l4.458-1.495A11.96 11.96 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-2.352 0-4.55-.687-6.405-1.869l-.447-.287-2.86.958.975-2.833-.313-.467A9.958 9.958 0 012 12C2 6.486 6.486 2 12 2s10 4.486 10 10-4.486 10-10 10z"/></svg></a>
+</body>
+</html>
